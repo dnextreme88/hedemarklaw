@@ -12,6 +12,7 @@
  *  5. Testimonials: previous / next / pause controls, no autoplay under reduced motion.
  *  6. Probate fee calculator: thousands separators while typing, live result.
  *  7. Calendly inline calendar: placeholder until the calendar loads, link fallback.
+ *  8. Hyve chat: reopen on the next page when the visitor left it open (end of file).
  *
  * Built in docs/plans/20261111-ui-ux-restyle.md.
  */
@@ -520,4 +521,34 @@
 	}
 	keepFirst();
 	new MutationObserver( keepFirst ).observe( document.body, { childList: true } );
+} )();
+
+/*
+ * Hyve chat: reopen on the next page when the visitor left it open.
+ * Hyve keeps the messages between pages, but always starts closed.
+ * sessionStorage is per tab, so a new visit still starts closed.
+ * shortcut: depends on Hyve's #hyve-open / #hyve-close ids, re-check after Hyve updates.
+ */
+( function () {
+	'use strict';
+	var KEY = 'hp-hyve-open';
+	// Hyve renders on DOM ready, so its buttons exist by the load event.
+	window.addEventListener( 'load', function () {
+		var open = document.getElementById( 'hyve-open' );
+		var close = document.getElementById( 'hyve-close' );
+		if ( ! open || ! close ) {
+			return;
+		}
+		open.addEventListener( 'click', function () {
+			try { sessionStorage.setItem( KEY, '1' ); } catch ( e ) {}
+		} );
+		close.addEventListener( 'click', function () {
+			try { sessionStorage.removeItem( KEY ); } catch ( e ) {}
+		} );
+		try {
+			if ( sessionStorage.getItem( KEY ) ) {
+				open.click();
+			}
+		} catch ( e ) {}
+	} );
 } )();
