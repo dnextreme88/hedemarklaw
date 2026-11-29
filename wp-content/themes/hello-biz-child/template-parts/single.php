@@ -34,12 +34,74 @@ while ( have_posts() ) :
 			</div>
 			<?php the_content(); ?>
 			<?php wp_link_pages(); ?>
+
+			<?php
+			// In the template, not a the_content filter, so it stays out of feeds and excerpts.
+			$disclaimer = trim( (string) get_option( HLC_POST_DISCLAIMER_OPTION, hlc_default_post_disclaimer() ) );
+			if ( '' !== $disclaimer ) :
+				?>
+				<aside class="hp-disclaimer" aria-label="<?php esc_attr_e( 'Disclaimer', 'hello-biz-child' ); ?>">
+					<?php echo wpautop( wp_kses_post( $disclaimer ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kses before wpautop, the same as the FAQ answers. ?>
+				</aside>
+			<?php endif; ?>
+
+			<?php
+			$share_url   = get_permalink();
+			// get_the_title() holds entities such as &#8217;. Decode them so X shows the real characters.
+			$share_title = wp_strip_all_tags( html_entity_decode( get_the_title(), ENT_QUOTES, 'UTF-8' ) );
+			?>
+			<div class="hp-share">
+				<span class="hp-share__label"><?php esc_html_e( 'Share this article', 'hello-biz-child' ); ?></span>
+				<a class="hp-share__btn" href="<?php echo esc_url( 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode( $share_url ) ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php esc_attr_e( 'Share on Facebook (opens in a new tab)', 'hello-biz-child' ); ?>">
+					<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.2c-.3 0-1.3-.2-2.5-.2-2.5 0-4.2 1.5-4.2 4.3v2.2H7.5V12h2.8v10H14V12h2.8l.4-3.5H14z" /></svg>
+				</a>
+				<a class="hp-share__btn" href="<?php echo esc_url( 'https://x.com/intent/post?url=' . rawurlencode( $share_url ) . '&text=' . rawurlencode( $share_title ) ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php esc_attr_e( 'Share on X (opens in a new tab)', 'hello-biz-child' ); ?>">
+					<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z" /></svg>
+				</a>
+				<button type="button" class="hp-share__btn" data-hp-share hidden aria-label="<?php esc_attr_e( 'Share with an app, for example Instagram', 'hello-biz-child' ); ?>" data-title="<?php echo esc_attr( $share_title ); ?>" data-url="<?php echo esc_url( $share_url ); ?>">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /><path d="m16 6-4-4-4 4" /><path d="M12 2v13" /></svg>
+				</button>
+				<button type="button" class="hp-share__btn" data-hp-copy="<?php echo esc_url( $share_url ); ?>" aria-label="<?php esc_attr_e( 'Copy link', 'hello-biz-child' ); ?>">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg>
+				</button>
+				<span class="hp-share__status" aria-live="polite"></span>
+			</div>
+
 			<div>
 				<?php // The arrow comes from CSS (::before), so the hover underline covers the text only. ?>
 				<a class="hp-article__back" href="<?php echo esc_url( $blog_url ); ?>"><?php esc_html_e( 'All blog posts', 'hello-biz-child' ); ?></a>
 			</div>
 		</div>
 	</article>
+
+	<?php
+	$recent_posts = get_posts(
+		array(
+			'numberposts'         => 3,
+			'post__not_in'        => array( get_the_ID() ),
+			'orderby'             => 'date',
+			'order'               => 'DESC',
+			'ignore_sticky_posts' => true,
+		)
+	);
+	if ( $recent_posts ) :
+		?>
+	<section class="hp-recent" aria-labelledby="hp-recent-title">
+		<div class="hp-recent__inner">
+			<h2 id="hp-recent-title" class="hp-recent__title"><?php esc_html_e( 'Recent posts', 'hello-biz-child' ); ?></h2>
+			<ul class="hp-recent__list">
+				<?php foreach ( $recent_posts as $recent ) : ?>
+					<li>
+						<a class="hp-recent__card" href="<?php echo esc_url( get_permalink( $recent ) ); ?>">
+							<time class="hp-recent__date" datetime="<?php echo esc_attr( get_the_date( 'c', $recent ) ); ?>"><?php echo esc_html( get_the_date( '', $recent ) ); ?></time>
+							<span class="hp-recent__name"><?php echo esc_html( get_the_title( $recent ) ); ?></span>
+						</a>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		</div>
+	</section>
+	<?php endif; ?>
 
 	<?php
 	$prev_post = get_previous_post(); // Older post.

@@ -442,6 +442,67 @@
 } )();
 
 /*
+ * Blog post share row: copy link, and the device share sheet (it lists Instagram,
+ * which has no web share URL). The share button stays hidden without navigator.share.
+ */
+( function () {
+	'use strict';
+	var row = document.querySelector( '.hp-share' );
+	if ( ! row ) {
+		return;
+	}
+	var status = row.querySelector( '.hp-share__status' );
+	var shareBtn = row.querySelector( '[data-hp-share]' );
+	var copyBtn = row.querySelector( '[data-hp-copy]' );
+	var timer;
+
+	function say( text ) {
+		if ( ! status ) { return; }
+		status.textContent = text;
+		clearTimeout( timer );
+		timer = setTimeout( function () { status.textContent = ''; }, 3000 );
+	}
+
+	function fallbackCopy( text ) {
+		var field = document.createElement( 'textarea' );
+		field.value = text;
+		field.setAttribute( 'readonly', '' );
+		field.style.position = 'fixed';
+		field.style.opacity = '0';
+		document.body.appendChild( field );
+		field.select();
+		var ok = false;
+		try { ok = document.execCommand( 'copy' ); } catch ( e ) { ok = false; }
+		document.body.removeChild( field );
+		return ok;
+	}
+
+	if ( copyBtn ) {
+		copyBtn.addEventListener( 'click', function () {
+			var url = copyBtn.getAttribute( 'data-hp-copy' );
+			if ( navigator.clipboard && window.isSecureContext ) {
+				navigator.clipboard.writeText( url ).then(
+					function () { say( 'Link copied' ); },
+					function () { say( fallbackCopy( url ) ? 'Link copied' : 'Copy failed' ); }
+				);
+			} else {
+				say( fallbackCopy( url ) ? 'Link copied' : 'Copy failed' );
+			}
+		} );
+	}
+
+	if ( shareBtn && navigator.share ) {
+		shareBtn.hidden = false;
+		shareBtn.addEventListener( 'click', function () {
+			navigator.share( {
+				title: shareBtn.getAttribute( 'data-title' ),
+				url: shareBtn.getAttribute( 'data-url' )
+			} ).catch( function () {} ); // The user closed the share sheet.
+		} );
+	}
+} )();
+
+/*
  * Keep "Skip to content" first in the tab order.
  * The AccessiYes toolbar script inserts its container at the top of <body>,
  * before the skip link. Move the skip link back to the top when that happens.

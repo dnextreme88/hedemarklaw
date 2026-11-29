@@ -54,6 +54,20 @@ function hlc_default_trust_price_teaser() {
 }
 
 /**
+ * The option name that stores the disclaimer shown at the end of every blog post.
+ */
+const HLC_POST_DISCLAIMER_OPTION = 'hlc_post_disclaimer';
+
+/**
+ * The default blog post disclaimer, used until an admin saves the panel.
+ *
+ * @return string The default disclaimer.
+ */
+function hlc_default_post_disclaimer() {
+	return 'The information in this article is for general information only. It is not legal advice, and it does not create an attorney-client relationship. Talk to a licensed attorney about your situation.';
+}
+
+/**
  * The default rate rows, used until an admin saves the panel for the first time.
  *
  * @return array The default rate rows.
@@ -118,6 +132,14 @@ add_action( 'admin_init', function () {
 		array(
 			'type'              => 'string',
 			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	register_setting(
+		'hlc_user_fields',
+		HLC_POST_DISCLAIMER_OPTION,
+		array(
+			'type'              => 'string',
+			'sanitize_callback' => 'wp_kses_post',
 		)
 	);
 	register_setting(
@@ -253,6 +275,7 @@ function hlc_render_user_fields_page() {
 		$faqs = array();
 	}
 	$trust_teaser = (string) get_option( HLC_TRUST_PRICE_TEASER_OPTION, hlc_default_trust_price_teaser() );
+	$disclaimer   = (string) get_option( HLC_POST_DISCLAIMER_OPTION, hlc_default_post_disclaimer() );
 	?>
 	<div class="wrap hlc-user-fields-wrap">
 		<h1>User Fields</h1>
@@ -307,6 +330,16 @@ function hlc_render_user_fields_page() {
 					</div>
 					<p><button type="button" class="button hlc-repeater__add">+ Add FAQ</button></p>
 					<template class="hlc-repeater__tpl"><?php hlc_render_faq_row( '__INDEX__', array( 'question' => '', 'answer' => '' ) ); ?></template>
+				</div>
+			</div><!-- .hlc-section -->
+
+			<div class="hlc-section">
+				<h2 class="title">Blog Settings</h2>
+
+				<div class="hlc-field">
+					<label for="hlc-post-disclaimer"><strong>Blog post disclaimer</strong></label>
+					<textarea id="hlc-post-disclaimer" class="large-text" rows="4" name="<?php echo esc_attr( HLC_POST_DISCLAIMER_OPTION ); ?>"><?php echo esc_textarea( $disclaimer ); ?></textarea>
+					<p class="description">Shows at the end of every blog post, above the share links. Accepts basic HTML (for example a link); a blank line starts a new paragraph. Leave it empty to show no disclaimer.</p>
 				</div>
 			</div><!-- .hlc-section -->
 
