@@ -59,6 +59,7 @@ endif;
 					hlc_footer_link( '/about/', 'About Your Attorney' );
 					hlc_footer_link( '/blog/', 'Blog' );
 					hlc_footer_link( '/faqs/', 'FAQs' );
+					hlc_footer_link( '/contact/', 'Contact' );
 					?>
 				</ul>
 			</div>
@@ -90,15 +91,13 @@ endif;
 			</div>
 
 			<div class="hp-footer__col">
-				<p class="hp-footer__heading">Book a consultation</p>
-				<p class="hp-footer__blurb">Free 20-minute consultations for estate planning, probate, and trust administration.</p>
-				<a class="hp-btn hp-footer__link" href="<?php echo esc_url( home_url( '/book/' ) ); ?>">Schedule now</a>
+				<p class="hp-footer__blurb">Do not submit any privileged or confidential information through this website or via email to law firm as it will not be reviewed and does not create an attorney-client relationship. No attorney-client relationship exists unless and until attorney and client sign a written agreement detailing the scope, rights, and duties of both parties.</p>
+				<p class="hp-footer__blurb">All consultations are limited to general information, attorney experience, estimates for services, and other general purposes. Consultations do not constitute legal advice and shall not be treated as such.</p>
 			</div>
 
 		</div>
 
 		<div class="hp-footer__legal">
-			<p>Do not submit any privileged or confidential information through this website or via email to the law firm as it will not be reviewed and does not create an attorney-client relationship. No attorney-client relationship exists unless and until attorney and client sign a written agreement detailing the scope, rights, and duties of both parties.</p>
 			<p class="hp-footer__copy">&copy; <?php echo esc_html( $year ); ?> Hedemark Law, P.C.</p>
 		</div>
 
