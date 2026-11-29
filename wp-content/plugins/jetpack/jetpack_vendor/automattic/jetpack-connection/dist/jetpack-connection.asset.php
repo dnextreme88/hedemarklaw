@@ -2,6 +2,7 @@
 	'dependencies' => array(
 		'jetpack-script-data',
 		'react',
+		'react-dom',
 		'react-jsx-runtime',
 		'wp-a11y',
 		'wp-components',
@@ -13,5 +14,5 @@
 		'wp-primitives',
 		'wp-url'
 	),
-	'version' => 'aaa3fea56e5b514fe081'
+	'version' => 'b28a468775fe8996d505'
 );
