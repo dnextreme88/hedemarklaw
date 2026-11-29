@@ -41,7 +41,7 @@ while ( have_posts() ) :
 			if ( '' !== $disclaimer ) :
 				?>
 				<aside class="hp-disclaimer" aria-label="<?php esc_attr_e( 'Disclaimer', 'hello-biz-child' ); ?>">
-					<?php echo wpautop( esc_html( $disclaimer ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped before wpautop. ?>
+					<?php echo wpautop( wp_kses_post( $disclaimer ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kses before wpautop, the same as the FAQ answers. ?>
 				</aside>
 			<?php endif; ?>
 

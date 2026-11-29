@@ -139,7 +139,7 @@ add_action( 'admin_init', function () {
 		HLC_POST_DISCLAIMER_OPTION,
 		array(
 			'type'              => 'string',
-			'sanitize_callback' => 'sanitize_textarea_field',
+			'sanitize_callback' => 'wp_kses_post',
 		)
 	);
 	register_setting(
@@ -339,7 +339,7 @@ function hlc_render_user_fields_page() {
 				<div class="hlc-field">
 					<label for="hlc-post-disclaimer"><strong>Blog post disclaimer</strong></label>
 					<textarea id="hlc-post-disclaimer" class="large-text" rows="4" name="<?php echo esc_attr( HLC_POST_DISCLAIMER_OPTION ); ?>"><?php echo esc_textarea( $disclaimer ); ?></textarea>
-					<p class="description">Shows at the end of every blog post, above the share links. Plain text; a blank line starts a new paragraph. Leave it empty to show no disclaimer.</p>
+					<p class="description">Shows at the end of every blog post, above the share links. Accepts basic HTML (for example a link); a blank line starts a new paragraph. Leave it empty to show no disclaimer.</p>
 				</div>
 			</div><!-- .hlc-section -->
 
