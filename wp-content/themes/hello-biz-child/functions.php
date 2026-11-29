@@ -92,7 +92,8 @@ add_action( 'wp_enqueue_scripts', function () {
 		'hello-biz-child',
 		get_stylesheet_directory_uri() . '/assets/child.css',
 		array(),
-		wp_get_theme()->get( 'Version' )
+		// File time, not the theme version, so each edit busts browser and host caches.
+		filemtime( get_stylesheet_directory() . '/assets/child.css' )
 	);
 
 	// Interface behaviour: menus, states, loading feedback (see the file header).
@@ -100,7 +101,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		'hello-biz-child-ux',
 		get_stylesheet_directory_uri() . '/assets/ux.js',
 		array(),
-		wp_get_theme()->get( 'Version' ),
+		filemtime( get_stylesheet_directory() . '/assets/ux.js' ),
 		array(
 			'in_footer' => true,
 			'strategy'  => 'defer',
