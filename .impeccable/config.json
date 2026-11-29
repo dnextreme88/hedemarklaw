@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "fraunces",
+        "createdAt": "2026-11-29T11:57:28.319Z",
+        "reason": "Claude triage: Fraunces is the site's brand serif (--hp-serif token in hello-biz-child/assets/child.css), in use before this session; post-1455.css is Elementor-generated"
+      }
+    ]
+  }
+}
