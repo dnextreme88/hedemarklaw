@@ -351,16 +351,44 @@
 		// Probate Code §10810: 4% of the first $100k, 3% of the next $100k, 2% of the
 		// next $800k, 1% of the next $9M, 0.5% of the next $15M.
 		var brackets = [ [ 100000, 0.04 ], [ 100000, 0.03 ], [ 800000, 0.02 ], [ 9000000, 0.01 ], [ 15000000, 0.005 ] ];
-		function fee( v ) {
-			var f = 0, rem = v;
-			for ( var k = 0; k < brackets.length && rem > 0; k++ ) {
-				var amt = Math.min( rem, brackets[ k ][ 0 ] );
-				f += amt * brackets[ k ][ 1 ];
+		// Returns the estate amount that falls in each bracket.
+		function split( v ) {
+			var rem = v;
+			return brackets.map( function ( b ) {
+				var amt = Math.max( 0, Math.min( rem, b[ 0 ] ) );
 				rem -= amt;
-			}
-			return f;
+				return amt;
+			} );
 		}
 		function money( n ) { return '$' + Math.round( n ).toLocaleString( 'en-US' ); }
+		// Two panels under the input, always shown: "Total fees" (the existing result rows)
+		// and "How the fees are calculated" (one row per bracket). Built here so the
+		// Elementor page data needs no change.
+		var cells = [];
+		if ( results ) {
+			var grid = document.createElement( 'div' );
+			grid.className = 'hp-calc__grid';
+			results.parentNode.insertBefore( grid, results );
+			grid.appendChild( results );
+			results.hidden = false;
+			results.insertAdjacentHTML( 'afterbegin', '<h3 class="hp-calc__title">Total fees</h3>' );
+			var how = document.createElement( 'div' );
+			how.className = 'hp-calc__how';
+			grid.appendChild( how );
+			var table = document.createElement( 'table' );
+			table.className = 'hp-calc__table';
+			table.innerHTML = '<caption>How the fees are calculated</caption>'
+				+ '<thead><tr><th scope="col">Calculation</th><th scope="col">Value amount</th><th scope="col">Fee</th></tr></thead>';
+			var body = document.createElement( 'tbody' );
+			brackets.forEach( function ( b, k ) {
+				var tr = document.createElement( 'tr' );
+				tr.innerHTML = '<th scope="row"><strong>' + ( b[ 1 ] * 100 ) + '%</strong> of the ' + ( k ? 'next ' : 'first ' ) + money( b[ 0 ] ) + '</th><td>$0</td><td>$0</td>';
+				body.appendChild( tr );
+				cells.push( tr.querySelectorAll( 'td' ) );
+			} );
+			table.appendChild( body );
+			how.appendChild( table );
+		}
 		// At most 9 digits in whole dollars ($999,999,999). Above $25,000,000 the statutory
 		// fee stops growing (the rest is set by the court), so larger values add nothing.
 		var MAX_DIGITS = 9;
@@ -382,9 +410,13 @@
 				try { input.setSelectionRange( pos, pos ); } catch ( err ) {}
 			}
 			var v = bad ? 0 : parseFloat( raw ) || 0;
-			if ( v <= 0 ) { results.hidden = true; over.hidden = true; return; }
-			var f = fee( v );
-			results.hidden = false;
+			var parts = split( v ), f = 0;
+			parts.forEach( function ( amt, k ) {
+				var part = amt * brackets[ k ][ 1 ];
+				f += part;
+				cells[ k ][ 0 ].textContent = money( amt );
+				cells[ k ][ 1 ].textContent = money( part );
+			} );
 			over.hidden = v <= 25000000;
 			att.textContent = money( f );
 			exec.textContent = money( f );

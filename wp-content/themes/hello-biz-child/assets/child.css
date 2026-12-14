@@ -1890,16 +1890,13 @@ a.hp-learn:hover::after { transform: translateX(3px); }
 	background: #fff;
 	border-radius: var(--hp-radius);
 	padding: clamp(24px, 3vw, 40px);
-	/* Wide enough on a large screen for the longest result row, "Executor / representative
-	   fee (identical, §10800)", to stay on one line next to a seven-figure fee. */
-	max-width: 720px;
 }
-/* Label on the left, input on the right, gap no wider than 1em. */
+/* Label above a centered input, as on the reference calculator. */
 .hp-calc__inputrow {
 	display: flex;
+	flex-direction: column;
 	align-items: center;
-	gap: 1em;
-	flex-wrap: wrap;
+	gap: 12px;
 }
 .hp-calc__label {
 	font-family: var(--hp-sans);
@@ -1912,8 +1909,8 @@ a.hp-learn:hover::after { transform: translateX(3px); }
 /* The $ sits bare on a transparent background; only the input carries the
    border and fill. */
 .hp-calc__field {
-	flex: 1 1 auto;
-	min-width: 180px;
+	width: 100%;
+	max-width: 400px;
 	display: flex;
 	align-items: center;
 	gap: 8px;
@@ -1952,16 +1949,38 @@ a.hp-learn:hover::after { transform: translateX(3px); }
 .hp-calc .hp-calc__input[aria-invalid="true"] { border-color: var(--hp-error); box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.15); } /* taste-skill-ignore: error ring */
 .hp-calc__error {
 	margin: 10px 0 0;
+	text-align: center;
 	font: 500 15px/1.5 var(--hp-sans);
 	color: var(--hp-error);
 }
 .hp-calc__error::before { content: "! "; font-weight: 700; }
-.hp-calc__results {
-	margin-top: 24px;
-	padding: 16px 20px;
-	background: var(--hp-fog);
+/* Two panels, built by ux.js: "Total fees" (left) and "How the fees are calculated"
+   (right). They stack below 900px. */
+.hp-calc__grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: clamp(16px, 2.5vw, 32px);
+	align-items: start;
+	margin-top: 32px;
+}
+@media (max-width: 899px) {
+	.hp-calc__grid { grid-template-columns: 1fr; }
+}
+.hp-calc__results,
+.hp-calc__how {
+	padding: clamp(20px, 2.5vw, 28px);
 	border-radius: var(--hp-radius);
-	animation: hp-fade .3s ease both;
+}
+.hp-calc__results { background: var(--hp-mist); }
+.hp-calc__how { background: var(--hp-fog); }
+.hp-calc .hp-calc__title {
+	margin: 0 0 12px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--hp-bluelight);
+	font-family: var(--hp-serif);
+	font-size: clamp(24px, 2.4vw, 32px);
+	font-weight: 400;
+	color: var(--hp-ink);
 }
 .hp-calc__row {
 	display: flex;
@@ -1983,9 +2002,12 @@ a.hp-learn:hover::after { transform: translateX(3px); }
 	white-space: nowrap;
 }
 .hp-calc__row--total {
-	margin-top: 8px;
-	padding-top: 16px;
+	margin-top: 16px;
+	padding: 16px;
+	background: var(--hp-white);
+	border-radius: var(--hp-radius);
 }
+.hp-calc__row--total .hp-calc__row-label { font-weight: 600; color: var(--hp-ink); }
 .hp-calc__row--total .hp-calc__row-value { color: var(--hp-blue); font-size: 26px; }
 .hp-calc__note {
 	font-family: var(--hp-sans);
@@ -2001,6 +2023,50 @@ a.hp-learn:hover::after { transform: translateX(3px); }
 	line-height: 1.55;
 	color: var(--hp-muted);
 	margin: 12px 0 0;
+}
+/* "How the fees are calculated": built by ux.js inside .hp-calc__how. */
+.hp-calc__table {
+	width: 100%;
+	margin: 0;
+	border-collapse: collapse;
+	font-family: var(--hp-sans);
+	font-size: 15px;
+	font-variant-numeric: tabular-nums;
+	color: var(--hp-ink2);
+}
+.hp-calc__table caption {
+	caption-side: top;
+	text-align: left;
+	padding: 0 0 16px;
+	font-family: var(--hp-serif);
+	font-size: clamp(20px, 1.8vw, 24px);
+	font-weight: 400;
+	color: var(--hp-ink);
+}
+.hp-calc__table th,
+.hp-calc__table td {
+	padding: 6px 0 6px 12px;
+	text-align: right;
+	font-weight: 400;
+	white-space: nowrap;
+	border: 0;
+	background: none;
+}
+.hp-calc__table th:first-child { padding-left: 0; text-align: left; white-space: normal; }
+.hp-calc__table tr > :last-child { color: var(--hp-ink); font-weight: 600; }
+.hp-calc__table tbody tr + tr > * { border-top: 1px solid var(--hp-hairline); }
+.hp-calc__table thead th {
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--hp-muted);
+}
+.hp-calc__table strong { color: var(--hp-ink); }
+@media (max-width: 480px) {
+	.hp-calc__table { font-size: 13px; }
+	.hp-calc__table th,
+	.hp-calc__table td { padding-left: 8px; }
 }
 
 /* ---- Trust Administration hourly rate table --------------------- */
